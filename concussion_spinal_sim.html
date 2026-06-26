@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Concussion & Cervical Spine Management Simulation</title>
+<style>
+    body { font-family: Arial; background:#f4f6f8; padding:20px; }
+    .card { background:white; padding:20px; border-radius:10px; max-width:800px; margin:auto; box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+    h1 { color:#2c3e50; }
+    .btn { display:block; margin:10px 0; padding:12px; background:#3498db; color:white; border:none; border-radius:6px; cursor:pointer;}
+    .btn:hover { background:#2980b9; }
+    .feedback { margin-top:15px; padding:10px; border-radius:6px;}
+    .good { background:#d4edda; color:#155724;}
+    .bad { background:#f8d7da; color:#721c24;}
+    .warning { background:#fff3cd; color:#856404;}
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Clinical Simulation: Concussion & Spinal Injury</h1>
+    <div id="scenario"></div>
+    <div id="choices"></div>
+    <div id="feedback"></div>
+</div>
+
+<script>
+let state = "start";
+let score = 0;
+
+function render() {
+    const scenario = document.getElementById("scenario");
+    const choices = document.getElementById("choices");
+    const feedback = document.getElementById("feedback");
+
+    feedback.innerHTML = "";
+    choices.innerHTML = "";
+
+    if(state==="start"){
+        scenario.innerHTML = `
+        <p>You are the sports medic at a football match.</p>
+        <p>An athlete has collided head-first with another player and is lying motionless on the ground.</p>
+        <p>The crowd is noisy and teammates are urging you to hurry.</p>
+        <b>What is your first action?</b>
+        `;
+        addChoice("Immediately sit athlete up", "bad1", -1);
+        addChoice("Stabilise head and neck in neutral position", "good1", 1);
+        addChoice("Ask them to stand and walk off", "bad1", -1);
+    }
+
+    if(state==="good1"){
+        scenario.innerHTML = `
+        <p>You correctly stabilise the cervical spine.</p>
+        <p>The athlete begins to respond but appears confused.</p>
+        <p><b>Next step?</b></p>
+        `;
+        addChoice("Perform SCAT6 screening and check red flags", "good2", 1);
+        addChoice("Remove helmet and move quickly", "bad2", -1);
+    }
+
+    if(state==="bad1"){
+        scenario.innerHTML = `
+        <p class="feedback bad">Unsafe action!</p>
+        <p>The athlete becomes drowsy and complains of neck pain.</p>
+        <p>You may have worsened a potential cervical spine injury.</p>
+        `;
+        addChoice("Restart scenario", "start", 0, true);
+    }
+
+    if(state==="bad2"){
+        scenario.innerHTML = `
+        <p class="feedback bad">Incorrect management!</p>
+        <p>Removing equipment without spinal precautions increases risk.</p>
+        <p>The athlete reports tingling in arms (neurological symptoms).</p>
+        `;
+        addChoice("Restart scenario", "start", 0, true);
+    }
+
+    if(state==="good2"){
+        scenario.innerHTML = `
+        <p>You begin SCAT6 assessment.</p>
+        <p>The athlete shows:</p>
+        <ul>
+        <li>Confusion</li>
+        <li>Neck pain</li>
+        <li>Delayed responses</li>
+        </ul>
+        <p><b>What do you do?</b></p>
+        `;
+        addChoice("Allow play to continue", "bad3", -2);
+        addChoice("Identify red flags and rule out of play", "good3", 2);
+    }
+
+    if(state==="bad3"){
+        scenario.innerHTML = `
+        <p class="feedback bad">Critical error!</p>
+        <p>Athlete deteriorates and collapses. Suspected intracranial injury.</p>
+        `;
+        addChoice("Restart scenario", "start", 0, true);
+    }
+
+    if(state==="good3"){
+        scenario.innerHTML = `
+        <p>You identify RED FLAGS (SCAT6):</p>
+        <ul>
+        <li>Neck pain</li>
+        <li>Confusion</li>
+        </ul>
+        <p>Decision: Athlete is ruled out of play.</p>
+        <p><b>How will you transport the player?</b></p>
+        `;
+        addChoice("Log roll with spinal team and apply stretcher", "good4", 2);
+        addChoice("Assist player to walk off", "bad4", -2);
+    }
+
+    if(state==="bad4"){
+        scenario.innerHTML = `
+        <p class="feedback bad">Unsafe transport!</p>
+        <p>The athlete loses balance and condition worsens.</p>
+        `;
+        addChoice("Restart scenario", "start", 0, true);
+    }
+
+    if(state==="good4"){
+        scenario.innerHTML = `
+        <p>You coordinate a proper log roll and spinal alignment.</p>
+        <p>A cervical collar is applied and the athlete is secured on a stretcher.</p>
+        <p class="feedback good"><b>Excellent clinical care!</b></p>
+        <p>Final Score: ${score}</p>
+        `;
+        addChoice("Restart scenario", "start", 0, true);
+    }
+}
+
+function addChoice(text, nextState, points, reset=false){
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.innerText = text;
+
+    btn.onclick = function(){
+        if(!reset){
+            score += points;
+        } else {
+            score = 0;
+        }
+        state = nextState;
+        render();
+    }
+    document.getElementById("choices").appendChild(btn);
+}
+
+render();
+</script>
+
+</body>
+</html>
