@@ -1,0 +1,42 @@
+
+<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Radiology Challenge</title>
+<style>
+body{font-family:Arial;margin:0;background:#eef}header{background:#123;color:#fff;padding:20px;text-align:center}
+main{max-width:900px;margin:auto;background:#fff;padding:20px}
+.case{display:none}.active{display:block}img{max-width:100%;border:2px solid #999}
+button{padding:10px 18px;margin:6px}.option{display:block;margin:8px 0}
+</style></head><body>
+<header><h1>Radiology Challenge</h1></header><main>
+<div id='intro' class='active case'>
+<h2>How to Read an X-ray</h2>
+<ol><li>Check the patient's side and body part.</li><li>Follow each bone from one end to the other.</li><li>Look for breaks or unusual gaps.</li><li>Compare alignment of joints.</li><li>Choose the simplest diagnosis.</li></ol>
+<p>Replace the placeholder images in the <b>xrays</b> folder with obvious X-rays.</p>
+<button onclick='next()'>Start</button></div>
+<script>
+const cases=[
+{img:'xrays/normal_arm.jpg',q:'Diagnosis?',a:'Normal',opts:['Normal','Radius fracture','Shoulder dislocation'],e:'No obvious break.'},
+{img:'xrays/fractured_radius.jpg',q:'Diagnosis?',a:'Radius fracture',opts:['Normal','Radius fracture','Finger fracture'],e:'A clear break is visible.'},
+{img:'xrays/fractured_clavicle.jpg',q:'Diagnosis?',a:'Clavicle fracture',opts:['Clavicle fracture','Normal','Rib fracture'],e:'The collarbone is broken.'},
+{img:'xrays/ankle_fracture.jpg',q:'Diagnosis?',a:'Ankle fracture',opts:['Ankle fracture','Normal','Shoulder dislocation'],e:'The ankle bone has a fracture.'},
+{img:'xrays/finger_fracture.jpg',q:'Diagnosis?',a:'Finger fracture',opts:['Finger fracture','Normal','Wrist fracture'],e:'Broken finger bone.'},
+{img:'xrays/dislocated_shoulder.jpg',q:'Diagnosis?',a:'Shoulder dislocation',opts:['Shoulder dislocation','Normal','Clavicle fracture'],e:'The joint is out of place.'},
+{img:'xrays/rib_fracture.jpg',q:'Diagnosis?',a:'Rib fracture',opts:['Rib fracture','Normal','Finger fracture'],e:'Broken rib visible.'},
+{img:'xrays/wrist_fracture.jpg',q:'Diagnosis?',a:'Wrist fracture',opts:['Wrist fracture','Normal','Radius fracture'],e:'Fracture near the wrist.'}
+];
+let idx=-1,score=0;
+function next(){
+ if(idx>=0){document.getElementById('c'+idx).remove();}
+ idx++;
+ if(idx>=cases.length){document.body.innerHTML='<h1 style="text-align:center">Finished</h1><h2 style="text-align:center">Score: '+score+'/'+cases.length+'</h2>';return;}
+ const c=cases[idx],d=document.createElement('div');d.className='case active';d.id='c'+idx;
+ let h='<h2>Case '+(idx+1)+'</h2><img src="'+c.img+'" onerror="this.alt='Add image: '+c.img+''"><p>'+c.q+'</p>';
+ c.opts.forEach(o=>h+='<label class=option><input type=radio name=o value="'+o+'"> '+o+'</label>');
+ h+='<button onclick="check()">Submit</button><p id=f></p>';d.innerHTML=h;document.querySelector('main').appendChild(d);
+}
+function check(){
+ const s=document.querySelector('input[name=o]:checked');if(!s)return alert('Choose an answer');
+ const c=cases[idx],f=document.getElementById('f');
+ if(s.value===c.a){score++;f.innerHTML='✅ Correct. '+c.e;}else{f.innerHTML='❌ Correct answer: '+c.a+'. '+c.e;}
+ setTimeout(next,1800);
+}
+</script></main></body></html>
